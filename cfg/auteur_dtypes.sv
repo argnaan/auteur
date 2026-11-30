@@ -17,7 +17,7 @@ package auteur_dtypes;
   localparam fp_encoding_t FP16_E5M10 = '{is_signed: 1, mantissa_bits: 10, exponent_bits: 5, has_infinity: 1, has_nan: 1, required_joins: 2};
   localparam fp_encoding_t FP16_E8M7  = '{is_signed: 1, mantissa_bits:  7, exponent_bits: 8, has_infinity: 1, has_nan: 1, required_joins: 2};
 
-  localparam fp_encoding_t ElementTypes [NrElementTypes-1:0] = '{FP16_E8M7, FP16_E5M10, FP8_E5M2, FP8_E4M3, FP4_E2M1};
+  localparam fp_encoding_t ElementTypes [NrElementTypes-1:0] = '{FP16_E5M10, FP16_E8M7, FP8_E5M2, FP8_E4M3, FP4_E2M1};
 
   // Scale data types
   localparam int unsigned NrScaleTypes = 2;
