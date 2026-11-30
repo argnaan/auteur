@@ -143,7 +143,7 @@ module tb_auteur_dotp;
 
     rst_ni = '1;
 
-    stimuli_file = $fopen("./dotp_stimuli.txt", "r");
+    stimuli_file = $fopen("./ce_stimuli.txt", "r");
 
     if (stimuli_file == 0) begin
       $display("Could not open stimuli file");
@@ -180,7 +180,7 @@ module tb_auteur_dotp;
     errors = 0;
     index = 0;
 
-    results_file = $fopen("./result.txt", "r");
+    results_file = $fopen("./ce_results.txt", "r");
     if (results_file == 0) begin
           $display("Could not open results file");
           $finish();
@@ -198,7 +198,7 @@ module tb_auteur_dotp;
 
         if ($feof(results_file)) begin
           $fclose(results_file);
-          $display("SUMMARY: checked %0d, errors %0d", index, errors);
+          $display("SUMMARY: checked %0d, errors %0d", index+1, errors);
           $finish();
         end
 
