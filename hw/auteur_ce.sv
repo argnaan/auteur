@@ -44,6 +44,7 @@ module auteur_ce
   localparam int unsigned NrInMaxWidth = NrIn / MaxInWidth,
 
   localparam type fmt_cfg_t = struct packed {
+    logic                                              is_block_scaled;
     logic [cf_math_pkg::idx_width(NrInFormats)-1:0]    in_fmt;
     logic [cf_math_pkg::idx_width(NrScaleFormats)-1:0] scale_fmt;
     logic [cf_math_pkg::idx_width(NrOutFormats)-1:0]   out_fmt;
@@ -93,11 +94,11 @@ module auteur_ce
   dotp_cfg_t dotp_cfg;
 
   in_super_fmt_t [NrInMaxWidth-1:0][MaxInWidth-1:0] x_dotp, w_dotp;
-  mx_scale_super_fmt_t [NrBlocks-1:0]               x_scale_dotp, w_scale_dotp;
+  mx_scale_super_fmt_t [NrBlocks-1:0]               x_scale_dotp, x_scale_packer, w_scale_dotp, w_scale_packer;
   out_super_fmt_t                                   y_dotp, z_dotp;
 
   fp_flags_t [NrInMaxWidth-1:0][MaxInWidth-1:0] x_flags, w_flags;
-  fp_flags_t [NrBlocks-1:0]                     x_scale_flags, w_scale_flags;
+  fp_flags_t [NrBlocks-1:0]                     x_scale_flags, x_scale_flags_packer, w_scale_flags, w_scale_flags_packer;
   fp_flags_t                                    y_flags, z_flags;
 
   auteur_packer #(
@@ -149,8 +150,8 @@ module auteur_ce
   ) i_x_scale_packer (
     .in_i (x_scale_i),
     .in_fmt_i (cfg_i.scale_fmt),
-    .out_o (x_scale_dotp),
-    .flags_o (x_scale_flags)
+    .out_o (x_scale_packer),
+    .flags_o (x_scale_flags_packer)
   );
 
   auteur_packer #(
@@ -166,9 +167,26 @@ module auteur_ce
   ) i_w_scale_packer (
     .in_i (w_scale_i),
     .in_fmt_i (cfg_i.scale_fmt),
-    .out_o (w_scale_dotp),
-    .flags_o (w_scale_flags)
+    .out_o (w_scale_packer),
+    .flags_o (w_scale_flags_packer)
   );
+
+  // Non block-scaled format handling
+  localparam mx_scale_super_fmt_t ScaleOne = '{
+    sign:     1'b0,
+    exponent: {1'b0, {(ScaleSuperFmtExpBits-1){1'b1}}}, // bias = 2^(E-1) - 1 -> 1.0
+    mantissa: '0                                        
+  };
+  localparam mx_scale_super_fmt_t [NrBlocks-1:0] AllOnes = {NrBlocks{ScaleOne}};
+  
+  localparam fp_flags_t                ScaleOneFlags = '{default: '0};
+  localparam fp_flags_t [NrBlocks-1:0] AllOnesFlags = {NrBlocks{ScaleOneFlags}};
+
+  assign x_scale_dotp = cfg_i.is_block_scaled ? x_scale_packer : AllOnes;
+  assign w_scale_dotp = cfg_i.is_block_scaled ? w_scale_packer : AllOnes;
+
+  assign x_scale_flags = cfg_i.is_block_scaled ? x_scale_flags_packer : AllOnesFlags;
+  assign w_scale_flags = cfg_i.is_block_scaled ? w_scale_flags_packer : AllOnesFlags;
 
   auteur_packer #(
     .NrIn (1),
