@@ -41,8 +41,7 @@ sources:
     - hw/auteur_unpacker.sv
     - hw/auteur_ce.sv
 
-    - hw/wrappers/wrapper_auteur_ce.sv
-
     - target: test
       files:
+        - hw/wrappers/wrapper_auteur_ce.sv
         - tb/tb_auteur_ce.sv
